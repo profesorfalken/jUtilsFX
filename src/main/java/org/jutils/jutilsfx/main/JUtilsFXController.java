@@ -1,5 +1,5 @@
 /*
-* Licensed under the Apache License, Version 2.0 (the "License");
+ * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
@@ -16,67 +16,129 @@ package org.jutils.jutilsfx.main;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-import org.jutils.jutilsfx.jhardware.HardwareType;
-import org.jutils.jutilsfx.jhardware.JHardwareFXController;
-
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Hyperlink;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Pane;
+import javafx.scene.control.Label;
+import javafx.scene.control.TreeCell;
+import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeView;
+import javafx.scene.layout.StackPane;
+
+import org.jutils.jutilsfx.jhardware.HardwareType;
+import org.jutils.jutilsfx.ui.Alerts;
 
 /**
- * FXML Controller class
- *
- * @author Javier Garcia Alonso
+ * Main window controller: builds the navigation tree and swaps the right-hand
+ * panel.
  */
 public class JUtilsFXController implements Initializable {
 
-	@FXML
-	private AnchorPane mainPanel;
+    @FXML
+    private TreeView<NavEntry> navigationTree;
+    @FXML
+    private StackPane contentPane;
+    @FXML
+    private Label environmentLabel;
 
-	@FXML
-	protected void handleJHardwareAction(ActionEvent event) throws Exception {
-		FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/jutils/jutilsfx/jhardware/JHardwareFX.fxml"));
-		AnchorPane panel = loader.load();
-		panel.prefWidthProperty().bind(mainPanel.widthProperty());
-		panel.prefHeightProperty().bind(mainPanel.heightProperty());
+    private TreeItem<NavEntry> lastSelected;
+    private NavEntry currentEntry;
 
-		// Set hardwareinfo type to controller
-		JHardwareFXController controller = loader.<JHardwareFXController>getController();
-		controller.loadData(HardwareType.fromLabel(((Hyperlink) event.getSource()).getText()));
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        environmentLabel.setText(environment());
 
-		activatePanel(panel);
-	}
+        navigationTree.setRoot(buildNavigation());
+        navigationTree.setShowRoot(false);
+        navigationTree.setCellFactory(tree -> new NavCell());
+        navigationTree.getSelectionModel().selectedItemProperty()
+                .addListener((observable, oldValue, newValue) -> onSelected(newValue));
 
-	@FXML
-	protected void handleJProcessesAction(ActionEvent event) throws Exception {
-		AnchorPane panel = FXMLLoader.load(getClass().getResource("/org/jutils/jutilsfx/jprocesses/JProcessesFX.fxml"));
-		panel.prefWidthProperty().bind(mainPanel.widthProperty());
-		panel.prefHeightProperty().bind(mainPanel.heightProperty());
+        TreeItem<NavEntry> first = firstLeaf(navigationTree.getRoot());
+        if (first != null) {
+            navigationTree.getSelectionModel().select(first);
+        }
+    }
 
-		activatePanel(panel);
-	}
+    private TreeItem<NavEntry> buildNavigation() {
+        TreeItem<NavEntry> root = new TreeItem<>(new NavEntry.Group("jUtils"));
 
-	@FXML
-	protected void handleJServicesAction(ActionEvent event) throws Exception {
-		AnchorPane panel = FXMLLoader.load(getClass().getResource("/org/jutils/jutilsfx/jservices/JServicesFX.fxml"));
-		panel.prefWidthProperty().bind(mainPanel.widthProperty());
-		panel.prefHeightProperty().bind(mainPanel.heightProperty());
+        TreeItem<NavEntry> hardware = new TreeItem<>(new NavEntry.Group("jHardware"));
+        for (HardwareType type : HardwareType.values()) {
+            hardware.getChildren().add(new TreeItem<>(new NavEntry.HardwareLeaf(type)));
+        }
+        hardware.setExpanded(true);
+        root.getChildren().add(hardware);
 
-		activatePanel(panel);
-	}
+        for (Tool tool : Tool.values()) {
+            root.getChildren().add(new TreeItem<>(new NavEntry.ToolLeaf(tool)));
+        }
+        return root;
+    }
 
-	public void initialize(URL location, ResourceBundle resources) {
-		// Insert initialization here
-	}
+    private TreeItem<NavEntry> firstLeaf(TreeItem<NavEntry> item) {
+        if (!(item.getValue() instanceof NavEntry.Group)) {
+            return item;
+        }
+        for (TreeItem<NavEntry> child : item.getChildren()) {
+            TreeItem<NavEntry> leaf = firstLeaf(child);
+            if (leaf != null) {
+                return leaf;
+            }
+        }
+        return null;
+    }
 
-	private void activatePanel(Pane panel) {
-		if (mainPanel.getChildren().size() > 0) {
-			mainPanel.getChildren().remove(0);
-		}
-		mainPanel.getChildren().add(panel);
-	}
+    private void onSelected(TreeItem<NavEntry> item) {
+        if (item == null || item.getValue() == null) {
+            return;
+        }
+        if (item.getValue() instanceof NavEntry.Group) {
+            // Groups only expand/collapse: keep showing the current panel.
+            item.setExpanded(!item.isExpanded());
+            if (lastSelected != null && !lastSelected.getValue().equals(item.getValue())) {
+                navigationTree.getSelectionModel().select(lastSelected);
+            }
+            return;
+        }
+        lastSelected = item;
+        show(item.getValue());
+    }
+
+    private void show(NavEntry entry) {
+        if (entry.equals(currentEntry)) {
+            return;
+        }
+        try {
+            contentPane.getChildren().setAll(Panels.create(entry));
+            currentEntry = entry;
+        } catch (RuntimeException error) {
+            Alerts.error(contentPane, "Cannot open " + entry.title(), error);
+        }
+    }
+
+    private String environment() {
+        return System.getProperty("os.name") + " " + System.getProperty("os.version")
+                + " \u00b7 " + System.getProperty("os.arch")
+                + " \u00b7 Java " + System.getProperty("java.version");
+    }
+
+    /** Renders group entries in bold and leaves as regular links. */
+    private static final class NavCell extends TreeCell<NavEntry> {
+
+        @Override
+        protected void updateItem(NavEntry item, boolean empty) {
+            super.updateItem(item, empty);
+            if (empty || item == null) {
+                setText(null);
+                setGraphic(null);
+                setStyle("");
+                return;
+            }
+            setText(item.title());
+            setStyle(item instanceof NavEntry.Group
+                    ? "-fx-font-weight: bold; -fx-opacity: 0.85;"
+                    : "");
+            setGraphic(null);
+        }
+    }
 }

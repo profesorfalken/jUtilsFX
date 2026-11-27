@@ -1,54 +1,178 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>jUtilsFX</groupId>
+
+	<groupId>org.jutils</groupId>
 	<artifactId>jUtilsFX</artifactId>
-	<version>1.1.1</version>
-	<build>
-		<sourceDirectory>src/main/java</sourceDirectory>
-		<resources>
-			<resource>
-				<directory>src/main/resources</directory>
-				<excludes>
-					<exclude>**/*.java</exclude>
-				</excludes>
-			</resource>
-		</resources>
-		<plugins>
-			<plugin>
-				<groupId>com.zenjava</groupId>
-				<artifactId>javafx-maven-plugin</artifactId>
-				<version>8.2.0</version>
-				<configuration>
-					<mainClass>org.jutils.jutilsfx.main.JUtilsFX</mainClass>
-					<vendor>ProfesorFalken</vendor>
-				</configuration>
-			</plugin>
-			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.5.1</version>
-				<configuration>
-					<source>1.8</source>
-					<target>1.8</target>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
+	<version>2.0.0</version>
+	<packaging>jar</packaging>
+
+	<name>jUtilsFX</name>
+	<description>JavaFX application to inspect and smoke-test the jUtils libraries (jHardware, jProcesses,
+		jServices, jSensors and jPowerShell)</description>
+	<url>https://github.com/profesorfalken/jUtilsFX</url>
+
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+
+	<developers>
+		<developer>
+			<id>profesorfalken</id>
+			<name>Javier Garcia Alonso</name>
+			<url>https://github.com/profesorfalken</url>
+		</developer>
+	</developers>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.release>17</maven.compiler.release>
+
+		<javafx.version>21.0.5</javafx.version>
+		<jhardware.version>1.0.0</jhardware.version>
+		<jprocesses.version>1.7.0</jprocesses.version>
+		<jservices.version>1.0</jservices.version>
+		<jsensors.version>3.1.0</jsensors.version>
+		<jpowershell.version>3.3.0</jpowershell.version>
+		<slf4j.version>1.7.36</slf4j.version>
+
+		<junit.version>5.11.4</junit.version>
+		<compiler.plugin.version>3.14.1</compiler.plugin.version>
+		<surefire.plugin.version>3.5.2</surefire.plugin.version>
+		<javafx.plugin.version>0.0.8</javafx.plugin.version>
+		<exec.plugin.version>3.5.0</exec.plugin.version>
+		<jar.plugin.version>3.4.2</jar.plugin.version>
+	</properties>
+
 	<dependencies>
-		<dependency>
-			<groupId>org.jprocesses</groupId>
-			<artifactId>jProcesses</artifactId>
-			<version>1.6.3</version>
-		</dependency>
 		<dependency>
 			<groupId>org.jhardware</groupId>
 			<artifactId>jHardware</artifactId>
-			<version>0.8.4</version>
+			<version>${jhardware.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.jprocesses</groupId>
+			<artifactId>jProcesses</artifactId>
+			<version>${jprocesses.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.profesorfalken</groupId>
 			<artifactId>jServices</artifactId>
-			<version>1.0</version>
+			<version>${jservices.version}</version>
+		</dependency>
+		<!-- Declared explicitly so the panel always exercises the released version,
+			not the one jHardware happens to pull in. -->
+		<dependency>
+			<groupId>com.profesorfalken</groupId>
+			<artifactId>jSensors</artifactId>
+			<version>${jsensors.version}</version>
+			<exclusions>
+				<!-- The application decides the SLF4J binding (slf4j-nop below). -->
+				<exclusion>
+					<groupId>org.slf4j</groupId>
+					<artifactId>slf4j-simple</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>com.profesorfalken</groupId>
+			<artifactId>jPowerShell</artifactId>
+			<version>${jpowershell.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.openjfx</groupId>
+			<artifactId>javafx-controls</artifactId>
+			<version>${javafx.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.openjfx</groupId>
+			<artifactId>javafx-fxml</artifactId>
+			<version>${javafx.version}</version>
+		</dependency>
+
+		<!-- Keeps the console quiet: the libraries log through SLF4J and this
+			application has no log output of its own. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-nop</artifactId>
+			<version>${slf4j.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>${junit.version}</version>
+			<scope>test</scope>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>${compiler.plugin.version}</version>
+				<configuration>
+					<release>${maven.compiler.release}</release>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>${surefire.plugin.version}</version>
+			</plugin>
+
+			<plugin>
+				<groupId>org.openjfx</groupId>
+				<artifactId>javafx-maven-plugin</artifactId>
+				<version>${javafx.plugin.version}</version>
+				<configuration>
+					<mainClass>org.jutils.jutilsfx.main.JUtilsFX</mainClass>
+				</configuration>
+			</plugin>
+
+			<!-- Headless smoke test of every library: mvn -q compile exec:exec@smoke -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>${exec.plugin.version}</version>
+				<executions>
+					<execution>
+						<id>smoke</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>java</executable>
+							<arguments>
+								<argument>-classpath</argument>
+								<classpath />
+								<argument>org.jutils.jutilsfx.cli.SmokeRunner</argument>
+							</arguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>${jar.plugin.version}</version>
+				<configuration>
+					<archive>
+						<manifest>
+							<mainClass>org.jutils.jutilsfx.main.JUtilsFX</mainClass>
+						</manifest>
+					</archive>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 </project>

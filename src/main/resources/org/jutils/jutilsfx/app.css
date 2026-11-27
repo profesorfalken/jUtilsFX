@@ -1,0 +1,66 @@
+/* jUtilsFX application styles. Colours are taken from the JavaFX theme so the
+   application still looks correct with a dark system theme. */
+
+.root {
+    -fx-font-size: 13px;
+}
+
+.header {
+    -fx-padding: 10 14 10 14;
+    -fx-background-color: -fx-base;
+    -fx-border-color: transparent transparent -fx-box-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.subtitle {
+    -fx-opacity: 0.7;
+}
+
+.placeholder {
+    -fx-opacity: 0.55;
+    -fx-font-size: 14px;
+}
+
+.panel {
+    -fx-padding: 12;
+}
+
+.panel-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.status {
+    -fx-opacity: 0.7;
+}
+
+.warning {
+    -fx-text-fill: #a15c00;
+}
+
+.error {
+    -fx-text-fill: #b00020;
+}
+
+.status-running {
+    -fx-text-fill: #1b7f3b;
+    -fx-font-weight: bold;
+}
+
+.status-stopped {
+    -fx-text-fill: #8a8a8a;
+}
+
+.status-unknown {
+    -fx-text-fill: #a15c00;
+    -fx-font-weight: bold;
+}
+
+.output {
+    -fx-font-family: "monospace";
+}

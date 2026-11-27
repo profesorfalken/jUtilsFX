@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" styleClass="panel" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.jutils.jutilsfx.jservices.ServicesFXController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="8.0">
+         <children>
+            <Label styleClass="panel-title" text="Services" />
+            <Region HBox.hgrow="ALWAYS" />
+            <TextField fx:id="filterField" prefWidth="220.0" promptText="Filter by name or status" />
+            <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#handleRefresh" text="Refresh" />
+            <Button fx:id="startButton" mnemonicParsing="false" onAction="#handleStart" text="Start" />
+            <Button fx:id="stopButton" mnemonicParsing="false" onAction="#handleStop" text="Stop" />
+         </children>
+      </HBox>
+      <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true" />
+      <TableView fx:id="servicesTable" VBox.vgrow="ALWAYS" />
+      <HBox alignment="CENTER_LEFT" spacing="10.0">
+         <children>
+            <ProgressIndicator fx:id="progressIndicator" prefHeight="18.0" prefWidth="18.0" visible="false" />
+            <Label fx:id="statusLabel" styleClass="status" />
+         </children>
+      </HBox>
+   </children>
+</VBox>
